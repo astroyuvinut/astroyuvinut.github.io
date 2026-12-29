@@ -1,5 +1,5 @@
 const wide = [
-  { sel: '#top', at: 0, h: 0.009, pitch: 6, head: 0, sun: 3.1, expo: 0.31, x: 0.12, y: -0.16, left: 0.3, foot: 0.8 },
+  { sel: '#top', at: 0, h: 0.009, pitch: 6, head: 0, sun: 3.1, expo: 0.31, x: 0, y: -0.05, left: 0, foot: 0.93 },
   { sel: '#sign', at: 0, h: 0.03, pitch: 11, head: 0, sun: 3.3, expo: 0.23, x: 0, y: -0.3 },
   { sel: '#sign', at: 1, h: 0.2, pitch: 3, head: 0, sun: 3.7, expo: 0.23, x: 0, y: -0.3 },
   { sel: '#work', at: 0, h: 0.72, pitch: -20, head: 0, sun: 4, expo: 0.34, x: 0.3, y: 0, left: 0.72 },
@@ -18,7 +18,7 @@ const wide = [
   { sel: '#contact', at: 0, h: 1.496e8, pitch: -40, head: 90, sun: 40, expo: 0.62, x: 0.62, y: 0.52, limb: 1 },
 ]
 const narrow = {
-  0: { x: 0.42, y: 0.2, pitch: 7, foot: 0.86, left: 0.1 },
+  0: { x: 0, y: 0.26, pitch: 6, foot: 0.9 },
   3: { x: 0, y: -0.42, h: 0.95, pitch: -20, left: 1 },
   4: { x: 0, y: -0.42, h: 1.05, pitch: -22, left: 1 },
   11: { x: 0.1, y: 0.56, h: 19000, left: 0.1 },

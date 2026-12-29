@@ -77,9 +77,8 @@ main { transition: opacity .3s; }
 .sign .sig { --nib: 8; width: min(90vw, 175svh); color: var(--sun); will-change: transform; }
 .sign__tip { position: fixed; left: 0; top: 0; z-index: 30; width: 26px; opacity: 0; pointer-events: none; }
 .sign__tip svg { fill: #fff; stroke: #0c0a09; stroke-width: 1; }
-.dawn .sig { position: absolute; top: 7svh; left: calc(var(--edge) * .6); width: min(64vw, 120svh); color: var(--text); }
 .dawn__foot { position: absolute; left: var(--edge); bottom: 7svh; display: grid; justify-items: start; gap: 14px; }
-.dawn__clock { display: flex; font: 900 clamp(4rem, 8vw, 7rem)/.8 var(--display); font-stretch: 66%; }
+.dawn__clock { display: flex; font: 900 clamp(4rem, 7vw, 6.4rem)/.8 var(--display); font-stretch: 66%; }
 .dawn__clock span { width: .56em; text-align: center; }
 .dawn__clock span:nth-child(3) { width: .3em; }
 .dawn__note { max-width: 30ch; line-height: 1.45; }
@@ -111,18 +110,46 @@ main { transition: opacity .3s; }
 .nav__cv { padding: 8px 16px; border: 1px solid #6a594c; border-radius: 4px; font-size: .9375rem; font-weight: 600; transition: border-color .2s, color .2s; }
 .nav__cv:hover { border-color: var(--sun); color: var(--sun); }
 
-.hero { position: relative; height: 100svh; min-height: 640px; max-height: 1100px; overflow: clip; }
-.hero__name { position: absolute; top: 9.5svh; left: 0; right: 0; display: flex; justify-content: center; color: var(--sun); font: 900 min(29.5vw, 50svh)/.74 var(--display); font-stretch: 62%; letter-spacing: -.01em; }
-.hero__name b { display: block; font-weight: inherit; padding-top: .03em; }
-.hero__name span { display: block; transform-origin: 50% 0; transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
-.hero__intro { position: absolute; left: var(--edge); bottom: 9svh; width: min(27vw, 440px); }
-.hero h1 { font-size: clamp(2rem, 3.1vw, 3.2rem); line-height: 1.02; }
-.hero__intro p { margin-top: 16px; color: var(--text); font-size: 1rem; line-height: 1.5; }
-.hero__go { display: flex; align-items: center; gap: 24px; margin-top: 24px; }
-.hero__side { position: absolute; right: var(--edge); bottom: 5svh; width: min(20vw, 280px); }
-.hero__sign { width: 132px; margin-bottom: 14px; color: var(--text); }
-.hero__side dl { display: grid; gap: 14px; border-top: 1px solid rgba(246, 238, 228, .4); padding-top: 16px; font-size: .9375rem; line-height: 1.4; }
-.hero__side dt { font-weight: 700; }
+.hero { position: relative; height: 100svh; min-height: 600px; overflow: clip; }
+.hero__name { display: none; }
+.no-world .hero__name { display: block; position: absolute; top: 12svh; width: 100%; text-align: center; color: var(--sun); font: 900 29vw/.8 var(--display); font-stretch: 62%; }
+.hero__strip { position: absolute; left: var(--edge); right: var(--edge); bottom: 74px; display: grid; grid-template-columns: minmax(0, 23vw) minmax(0, 24vw) 1fr minmax(0, 20vw); gap: clamp(28px, 4vw, 72px); align-items: end; }
+.hero h1 { font-size: clamp(2rem, 3.2vw, 3.4rem); line-height: 1; }
+.hero__who p { font-size: 1rem; line-height: 1.5; }
+.hero__go { display: flex; align-items: center; gap: 24px; margin-top: 16px; }
+.sunpath { grid-column: -2; justify-self: end; width: 100%; max-width: 340px; }
+.sunpath__time { display: flex; align-items: baseline; justify-content: space-between; padding-inline: 10px; font-weight: 600; }
+.sunpath__clock { display: flex; font: 900 clamp(2.6rem, 3.6vw, 3.6rem)/1 var(--display); font-stretch: 66%; }
+.sunpath__clock em { color: inherit; padding-inline: .04em; }
+.roll { display: block; height: 1em; width: .56em; overflow: hidden; }
+.roll i { display: block; transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
+.roll b { display: block; height: 1em; font-weight: inherit; text-align: center; }
+.sunpath__sky { position: relative; margin-top: 4px; }
+.sunpath svg { width: 100%; overflow: visible; }
+.sunpath path { fill: none; stroke-linecap: round; }
+.sunpath__sea { stroke: rgba(246, 238, 228, .55); stroke-width: 1.2; }
+.sunpath__day { stroke: rgba(246, 238, 228, .38); stroke-width: 2; }
+.sunpath__night { stroke: rgba(246, 238, 228, .5); stroke-width: 2; stroke-dasharray: .1 6; }
+.sunpath__done { stroke: var(--sun); stroke-width: 3; }
+.sunpath text { font: 600 12px var(--body); fill: var(--text); }
+.sunpath__sun circle:first-child { fill: #ffb46b; opacity: .12; transition: opacity .3s, r .3s; }
+.sunpath__sun circle:last-child { fill: #0b1020; stroke: #fff4dc; stroke-width: 2.5; transition: fill .3s; }
+.is-up .sunpath__sun circle:first-child { opacity: .34; }
+.is-up .sunpath__sun circle:last-child { fill: #fff4dc; }
+.sunpath__sky:hover .sunpath__sun circle:first-child { r: 22px; }
+.sunpath input { appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: grab; touch-action: pan-y; }
+.sunpath input:active { cursor: grabbing; }
+.sunpath input::-webkit-slider-thumb { appearance: none; width: 44px; height: 80px; }
+.sunpath__sky:has(input:focus-visible) { outline: 2px solid var(--sel); outline-offset: 6px; border-radius: 4px; }
+
+.grip { position: absolute; left: -44px; top: -44px; z-index: 5; width: 88px; height: 88px; border-radius: 50%; cursor: grab; touch-action: none; }
+.grip:active { cursor: grabbing; }
+.grip::before { content: ''; position: absolute; inset: 14px; border: 2px solid #fff; border-radius: 50%; opacity: .8; transition: opacity .3s, inset .3s; }
+.grip:hover::before { inset: 8px; }
+.grip i { position: absolute; left: 50%; bottom: 100%; translate: -50% 8px; padding: 4px 10px; background: var(--text); color: #140803; border-radius: 4px; font-size: .8125rem; font-weight: 600; white-space: nowrap; transition: opacity .3s; }
+.grip.is-used i { opacity: 0; }
+.grip.is-used:not(:hover)::before { opacity: 0; }
+.is-dawn .grip { display: none; }
 
 .mini { height: 230vh; }
 .mini__pin { position: sticky; top: 0; height: 100svh; min-height: 620px; display: grid; align-items: center; pointer-events: none; }
@@ -292,18 +319,17 @@ main { transition: opacity .3s; }
 @media (max-width: 900px) {
   .nav { gap: 6px; }
   .nav .sound { padding: 0 8px; }
-  .dawn .sig { top: 9svh; left: 4vw; width: 92vw; }
+  .sunpath { grid-column: auto; justify-self: stretch; max-width: none; display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
+  .sunpath__time { display: grid; padding: 0; font-size: .875rem; }
+  .hero__strip { grid-template-columns: 1fr; gap: 14px; bottom: 76px; }
+  .hero h1 { font-size: clamp(2rem, 9vw, 3.2rem); }
+  .hero__who p { font-size: .9375rem; }
   .dawn__foot { bottom: 84px; }
   .nav__name { margin-right: auto; }
   .nav__menu { display: block; min-height: 42px; padding: 0 12px; font-weight: 600; font-size: .9375rem; }
   .nav nav { position: absolute; inset: 64px 0 auto; flex-direction: column; gap: 0; padding: 0 var(--edge) 16px; background: var(--bg); border-bottom: 1px solid var(--line); visibility: hidden; translate: 0 -8px; opacity: 0; transition: opacity .2s, translate .2s, visibility .2s; }
   .nav nav.is-open { visibility: visible; opacity: 1; translate: 0; }
   .nav nav a { padding-block: 13px; font-size: 1.125rem; border-top: 1px solid var(--line); color: var(--text); }
-  .hero { height: auto; max-height: none; min-height: 0; padding: 78px var(--edge) 40px; }
-  .hero__name { position: relative; top: 0; margin-inline: calc(var(--edge) * -1); font-size: 29.5vw; font-stretch: 62%; }
-  .hero__intro { position: relative; left: 0; bottom: 0; width: auto; }
-  .hero h1 { font-size: clamp(2.3rem, 10vw, 3.4rem); }
-  .hero__side { position: relative; right: 0; bottom: 0; width: auto; margin-top: 36px; }
   .ware, .more, .expo, .draft, .about__head, .about__cols, .contact__cols { grid-template-columns: 1fr; }
   .mini__pin { align-items: start; }
   .mini__text { padding-top: 84px; }
@@ -312,7 +338,6 @@ main { transition: opacity .3s; }
   .mini__how { margin-top: 8px; padding: 10px 14px; background: #14131c; border-radius: 6px; }
   .run__num strong { font-size: 1.7rem; }
   .more__lead { position: static; }
-  .hero__name { margin-bottom: 40svh; }
   .ware { align-content: center; padding-block: 90px; }
   .akasha__pin { align-items: end; }
   .akasha__text { padding-block: 46svh 72px; }

@@ -2,7 +2,7 @@ const PARTS = { scene: 0.25, frame: 0.2, maps: 0.4, fonts: 0.15 }
 const done = new Set()
 let started = 0
 let settle = null
-export const dawn = { on: false, p: 1, sun: null, pen: null, horizon: 0 }
+export const dawn = { on: false, p: 1, sun: null, letters: null, water: 0, degree: 18 }
 
 export const arrive = (part) => { done.add(part) }
 export const arriveAll = () => Object.keys(PARTS).forEach(arrive)

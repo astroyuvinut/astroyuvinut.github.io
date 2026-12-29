@@ -28,7 +28,7 @@ export default function Crew({ lenis }) {
       {state && (
         <div className={`bar ${done ? 'is-done' : ''}`}>
           <span className="bar__text">
-            {orbit && `${state.size} cursors, one sun`}
+            {orbit && `${state.size} cursors, seven letters`}
             {state.phase === 'build' && `${state.size} cursors, ${state.done} of ${state.total} layers`}
           </span>
           <span className="bar__track" aria-hidden="true"><i style={{ transform: `scaleX(${state.done / state.total})` }} /></span>

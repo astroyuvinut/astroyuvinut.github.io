@@ -139,12 +139,32 @@ function bell(f, { level = 0.12, wait = 0, pan = 0, long = 1.6, type = 'sine' } 
   })
 }
 
+function gush(pan, level, long) {
+  const n = ctx.createBufferSource()
+  const size = Math.floor(ctx.sampleRate * long)
+  const buffer = ctx.createBuffer(1, size, ctx.sampleRate)
+  const d = buffer.getChannelData(0)
+  for (let i = 0; i < size; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / size) ** 2.4
+  n.buffer = buffer
+  const f = ctx.createBiquadFilter()
+  f.type = 'lowpass'
+  f.frequency.setValueAtTime(2600, ctx.currentTime)
+  f.frequency.exponentialRampToValueAtTime(260, ctx.currentTime + long)
+  const g = ctx.createGain()
+  g.gain.value = level
+  const p = ctx.createStereoPanner()
+  p.pan.value = clamp(pan, -0.9, 0.9)
+  n.connect(f).connect(g).connect(p).connect(master)
+  n.start()
+}
+
 const SCALE = [392, 440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5]
 const cues = {
   tick: ({ pan }) => play('toggle', { level: 0.16, rate: 1.3 + Math.random() * 0.4, pan }),
   press: () => play('place-b', { level: 0.5, rate: 0.9 }),
   drop: ({ pan }) => play('place-c', { level: 0.6, rate: 0.8, pan }),
   tower: ({ pan }) => play(`place-${'abcd'[Math.floor(Math.random() * 4)]}`, { level: 0.3, rate: 0.75 + Math.random() * 0.6, pan }),
+  splash: ({ pan }) => { gush(pan, 0.5, 0.9); gush(pan, 0.22, 1.7) },
   done: () => { play('remove', { level: 0.35, rate: 0.8 }); [0, 2, 4].forEach((n, i) => bell(SCALE[n], { level: 0.07, wait: i * 0.09 })) },
   sunrise: () => [0, 2, 4, 5, 7].forEach((n, i) => bell(SCALE[n] / 2, { level: 0.11, wait: i * 0.16, long: 3.2, pan: (i - 2) * 0.25 })),
   crack: () => { play('crack1', { level: 0.5, rate: 0.7, pan: 0.25, wet: 0.4 }); play('crack2', { level: 0.4, rate: 0.55, pan: 0.35, wait: 0.12, wet: 0.4 }) },

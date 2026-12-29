@@ -106,9 +106,6 @@ export function createCrew({ stage, blueprint, onChange }) {
     if (kind === 'image') {
       return gsap.fromTo(el, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.75, ease: 'power2.inOut', clearProps: 'clipPath' }).then()
     }
-    if (kind === 'sign') {
-      return gsap.fromTo(el, { '--pen': 0 }, { '--pen': 1, duration: 2.6, ease: 'sine.inOut' }).then()
-    }
     return gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'none', clearProps: 'opacity' }).then()
   }
 
@@ -184,20 +181,19 @@ export function createCrew({ stage, blueprint, onChange }) {
     const cx = innerWidth / 2
     const cy = innerHeight / 2
     for (const a of agents) {
-      if (phase === 'orbit' && a.i === 0 && dawn.pen) {
-        a.x = dawn.pen.x
-        a.y = dawn.pen.y + scrollY
-      } else if (phase === 'orbit') {
-        const s = dawn.sun || { x: cx, y: cy, r: 12 }
-        const ang = -Math.PI / 2 + ((a.i + 0.5) / size - 0.5) * 2.5
-        const heave = Math.max(0, Math.sin(time * 3.1 + (a.i % 3) * 0.5)) ** 3
-        const rad = (small ? 64 : 96) + (a.i % 3) * (small ? 16 : 26) + heave * 18
-        a.x += (s.x + Math.cos(ang) * rad * 1.35 - a.x) * 0.14
-        a.y += (s.y + scrollY + Math.sin(ang) * rad - a.y) * 0.14
-        if (dawn.sun) {
+      if (phase === 'orbit') {
+        const all = dawn.letters
+        const s = all ? all[a.i % all.length] : { x: cx, y: cy }
+        const row = Math.floor(a.i / 7)
+        const heave = Math.max(0, Math.sin(time * 3.1 + (a.i % 7) * 0.4)) ** 3
+        const gx = s.x + (row - 1) * (small ? 14 : 46) + (row === 1 ? 12 : 0)
+        const gy = Math.max(small ? 60 : 16, Math.min(s.y, dawn.water || cy) - (small ? 46 : 74) - (row % 2) * 30 - heave * 20)
+        a.x += (gx - a.x) * 0.14
+        a.y += (gy + scrollY - a.y) * 0.14
+        if (all) {
           const x = a.x + 2
           const y = a.y - scrollY + 3
-          const k = s.y > dawn.horizon && y < dawn.horizon ? (dawn.horizon - y) / (s.y - y) : 1 - (s.r + 3) / Math.max(s.r + 4, Math.hypot(s.x - x, s.y - y))
+          const k = s.y > dawn.water && y < dawn.water ? (dawn.water - y) / (s.y - y) : 1
           lines += `M${x.toFixed(1)} ${y.toFixed(1)}L${(x + (s.x - x) * k).toFixed(1)} ${(y + (s.y - y) * k).toFixed(1)}`
         }
       } else if (!a.busy) {

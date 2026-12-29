@@ -2,7 +2,9 @@ import * as THREE from 'three'
 import dayUrl from '../assets/earth-day.webp'
 import maskUrl from '../assets/earth-mask.webp'
 import { AHEAD, createCity } from './city'
+import { dial, toDegrees, REST } from './dial'
 import { createLock } from './lock'
+import { createName } from './name'
 import { makeNoise } from './noise'
 import { cue, follow } from '../sound/sound'
 import { arrive, dawn } from './dawn'
@@ -58,6 +60,8 @@ export function createWorld({ canvas, sim, still, onAltitude, onHover }) {
   const city = createCity(sim)
   const cityScene = new THREE.Scene().add(city.group)
   const sats = createSats()
+  const name = createName(noise)
+  const nameScene = new THREE.Scene().add(name.group)
   const lock = createLock(renderer)
   const satScene = new THREE.Scene().add(sats.group)
 
@@ -107,6 +111,7 @@ export function createWorld({ canvas, sim, still, onAltitude, onHover }) {
     tan.set(Math.tan(fov / 2) * (w / h), Math.tan(fov / 2))
     camera.aspect = w / h
     keys = readPath()
+    if (keys[0]) name.fit(keys[0], tan, renderer.getPixelRatio())
     dirty = true
   }
 
@@ -134,7 +139,15 @@ export function createWorld({ canvas, sim, still, onAltitude, onHover }) {
   const haze = new THREE.Color()
   function draw(dt) {
     const s = sample(keys, scrollY)
+    dial.now += (dial.at - dial.now) * (still ? 1 : 1 - Math.exp(-dt * 9))
+    const near = 1 - THREE.MathUtils.smoothstep(s.h, 0.05, 0.5)
     const night = dawn.on ? 1 - dawn.p : 0
+    if (near > 0) {
+      const was = s.sun
+      s.sun += toDegrees(dial.now - REST) * near
+      s.expo += Math.max(0, was - s.sun) * 0.1
+      s.expo /= 1 + Math.max(0, s.sun - was) * 0.045
+    }
     if (night) {
       const k = 1 - (1 - night) ** 1.6
       s.sun -= k * 10.5
@@ -158,7 +171,7 @@ export function createWorld({ canvas, sim, still, onAltitude, onHover }) {
     endMat.uniforms.uWide.value = camera.aspect < 0.9 ? 0 : 1
     endMat.uniforms.uExpo.value = s.expo
     endMat.uniforms.uLimb.value = s.limb
-    endMat.uniforms.uStars.value = Math.min(1, Math.max(0, (s.h - 14) / 60)) + (s.h < 1 ? 0.35 + night * 1.5 : 0)
+    endMat.uniforms.uStars.value = Math.min(1, Math.max(0, (s.h - 14) / 60)) + (s.h < 1 ? 0.35 + Math.min(1.5, Math.max(0, -s.sun) * 0.25) : 0)
 
     const scale = SCALES[level] * (s.h > 90 ? 1.6 : 1)
     const k = Math.min(1, scale)
@@ -194,18 +207,26 @@ export function createWorld({ canvas, sim, still, onAltitude, onHover }) {
       renderer.clearDepth()
       renderer.render(cityScene, camera)
     }
+    if (s.h < 0.6) {
+      lens(0.02, 4)
+      const tops = name.update(s, sun, dawn.on ? dawn.p : 1, time, dt, mouse, still, camera)
+      const toY = (y) => (0.5 - y * 0.5) * canvas.clientHeight
+      dawn.letters = tops.map((q) => ({ x: (q.x * 0.5 + 0.5) * canvas.clientWidth, y: toY(q.y) }))
+      dawn.water = toY(name.water(camera))
+      renderer.clearDepth()
+      renderer.render(nameScene, camera)
+    }
     onHover(hover, mouse)
-    if (dawn.on) {
+    if (s.h < 0.05) {
       const e = cam.elements
       const f = sun.x * e[6] + sun.y * e[7] + sun.z * e[8]
       const px = (sun.x * e[0] + sun.y * e[1] + sun.z * e[2]) / f / tan.x + shift.x
       const py = (sun.x * e[3] + sun.y * e[4] + sun.z * e[5]) / f / tan.y + shift.y
-      const flatY = Math.tan(-s.pitch * RAD) / tan.y + shift.y
       const tall = canvas.clientHeight
       dawn.sun = { x: (px * 0.5 + 0.5) * canvas.clientWidth, y: (0.5 - py * 0.5) * tall, r: 13 }
-      dawn.horizon = (0.5 - flatY * 0.5) * tall
-      arrive('frame')
-    }
+      dawn.degree = (tall / 2 / tan.y) * RAD
+      if (dawn.on) arrive('frame')
+    } else dawn.sun = null
     follow(s.h, s.limb)
 
     if (s.h > 900 && s.h < 120000) {
@@ -249,7 +270,7 @@ export function createWorld({ canvas, sim, still, onAltitude, onHover }) {
     const moving = y !== lastY
     if (document.hidden || !keys.length) { before = now; return }
     if (still) {
-      if (moving) frames = 0
+      if (moving || dial.now !== dial.at) frames = 0
       if (!moving && !dirty && frames++ > 90 && !sim.read().live && !mouse.on) { before = now; return }
     } else {
       const calm = !moving && !sim.read().live && y > (keys[5]?.pos ?? 0)
@@ -287,6 +308,7 @@ export function createWorld({ canvas, sim, still, onAltitude, onHover }) {
 
   return {
     sats,
+    poke(px, py) { if (scrollY < innerHeight * 0.6 && !dawn.on) { lens(0.02, 4); name.poke((px / canvas.clientWidth) * 2 - 1, 1 - (py / canvas.clientHeight) * 2, camera) } },
     get quality() { return SCALES[level] },
     destroy() {
       gone = true
@@ -296,6 +318,7 @@ export function createWorld({ canvas, sim, still, onAltitude, onHover }) {
       document.documentElement.removeEventListener('pointerleave', onLeave)
       city.dispose()
       sats.dispose()
+      name.dispose()
       lock.dispose()
       noise.dispose()
       target.dispose()

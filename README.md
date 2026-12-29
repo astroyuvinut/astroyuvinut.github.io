@@ -20,8 +20,10 @@ npm run dev
 | `src/components/` | One file per section |
 | `src/world/` | The climb from sea level to the Sun: sky, sea, clouds, Earth, the MiniLLM block city and Akasha's satellites |
 | `src/world/lock.js` | The padlock from Superposed's first reel, exported from Blender, shattering and rebuilding on scroll |
+| `src/world/name.js` | The name as floating 3D letters, raised from the sea by the cursors while the page loads |
+| `src/world/dial.js` | Time of day on the first screen, set by dragging the sun |
 | `src/sound/sound.js` | Sea, wind and space generated live, plus recorded effects |
-| `src/data/signature.json` | The signature as pen strokes, used by the loader and the scroll-drawn section |
+| `src/data/signature.json` | The signature as pen strokes, used by the scroll-drawn section |
 | `public/offline.html`, `public/sw.js` | The playable page shown without internet, and the worker that saves it |
 | `src/data/passes.js` | Live space station passes, from CelesTrak orbit data |
 | `.github/workflows/orbit.yml` | Refreshes the saved orbit data every day, used when the live source is unavailable |

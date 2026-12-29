@@ -174,25 +174,36 @@ vec4 clouds(float h, vec3 d, float limit, vec3 back, float jitter) {
   return vec4(c, a * smoothstep(300., 90., near));
 }
 
-vec2 slope(vec2 p, float t) {
-  float foot = max(.0004, t * .0016);
+vec4 waves(vec2 p, float t, float tilt) {
+  float foot = max(.00012, t * .00095 / sqrt(tilt + .002));
+  p += (vec2(textureLod(uNoise, vec3(p * .55, .23), 0.).r, textureLod(uNoise, vec3(p * .55, .71), 0.).r) - .5) * .16;
   vec2 n = vec2(0.);
-  float f = 1.4;
-  float amp = .5;
-  vec2 drift = vec2(-.013, .005) * uTime;
-  for (int i = 0; i < 6; i++) {
-    float keep = 1. - smoothstep(.06, .3, foot * f);
-    if (keep > 0.) {
-      vec2 q = p * f + drift * f * (1.6 / float(i + 2));
-      float e = .012;
-      float c = textureLod(uNoise, vec3(q, uTime * .012), 0.).g;
-      n += vec2(textureLod(uNoise, vec3(q + vec2(e, 0.), uTime * .012), 0.).g - c, textureLod(uNoise, vec3(q + vec2(0., e), uTime * .012), 0.).g - c) / e * amp * keep;
+  float lost = 0.;
+  float crest = 0.;
+  float total = 0.;
+  float k = 62.;
+  float turn = .35;
+  float steep = .115;
+  for (int i = 0; i < 14; i++) {
+    float a = turn + sin(float(i) * 2.399) * (.5 + float(i) * .055);
+    vec2 dir = vec2(cos(a), sin(a));
+    float keep = 1. - smoothstep(.22, 1.15, foot * k);
+    if (keep > .01) {
+      float x = dot(dir, p) * k + sqrt(.00981 * k) * uTime + float(i) * 1.7;
+      float w = exp(sin(x) - 1.);
+      float dx = w * cos(x);
+      n += dir * dx * steep * keep;
+      p -= dir * dx / k * .32;
+      crest += (w - .47) * steep * keep;
+      total += steep;
     }
-    p = mat2(.8, .6, -.6, .8) * p;
-    f *= 3.1;
-    amp *= .8;
+    lost += steep * steep * .16 * (1. - keep * keep);
+    k *= 1.62;
+    steep *= .955;
   }
-  return n * .034;
+  float gust = textureLod(uNoise, vec3(p * 1.3 + uTime * .002, .6), 0.).r;
+  float calm = .62 + gust * .7;
+  return vec4(n * calm, lost, crest / max(total, .001) * calm);
 }
 
 void main() {
@@ -232,23 +243,35 @@ void main() {
       float grain = texture(uNoise, n * 21.).g * .6 + texture(uNoise, n * 57.).g * .4;
       veil = smoothstep(.1, .85, veil * (.7 + grain * .6));
     }
-    vec2 sl = uH < 60. ? slope(d.xz * t, t) * (1. - smoothstep(1.2, 7., uH)) : vec2(0.);
-    vec3 wn = normalize(n + vec3(-sl.x, 0., -sl.y));
-    float rough = mix(.055, .2, smoothstep(.5, 60., t));
+    float low = 1. - smoothstep(1.2, 9., uH);
+    vec4 sl = low > 0. ? waves(d.xz * t, t, abs(d.y)) : vec4(0., 0., .12, 0.);
+    vec3 wn = normalize(n + vec3(-sl.x, 0., -sl.y) * low);
+    if (dot(wn, -d) < .01) wn = normalize(wn - d * (.01 + dot(wn, d)));
+    float rough = sqrt(.0016 + mix(.03, sl.z, low));
     rough = mix(rough, .3, smoothstep(30., 900., uH));
     vec3 half_ = normalize(uSun - d);
-    float spec = pow(max(0., dot(wn, half_)), 2. / (rough * rough)) / (rough * rough) * .16 * mix(1., .035, smoothstep(60., 1500., uH));
+    float spec = pow(max(0., dot(wn, half_)), 2. / (rough * rough)) / (rough * rough) * .1 * mix(1., .056, smoothstep(60., 1500., uH));
     float fres = .02 + .98 * pow(1. - max(0., dot(wn, -d)), 5.);
-    fres = mix(fres, min(fres, .42), smoothstep(.02, 20., t));
-    vec3 sea = vec3(.004, .017, .028) * (.4 + sunCol * max(0., day) * .3);
+    fres = mix(fres, min(fres, .5), smoothstep(.02, 20., t));
+    vec3 deep = mix(vec3(.003, .014, .024), vec3(.006, .034, .046), smoothstep(.0, .35, uSun.y));
+    vec3 sea = deep * (.4 + sunCol * max(0., day) * .3);
     if (uH < 60.) {
+      float through = max(0., sl.w + .12) * pow(max(0., dot(d.xz, uSun.xz)), 2.);
+      sea += vec3(.012, .085, .075) * sunCol * through * .16 * low * smoothstep(-.02, .1, day);
       vec3 r = reflect(d, wn);
-      r.y = abs(r.y) + .01;
+      r.y = abs(r.y) + .006;
       r = normalize(r);
       vec2 out_ = shell(.001, r, TOP);
       vec3 ignore;
       vec3 mirror = scatter(.001, r, 0., out_.y, 5, .4, ignore);
+      float reach = shell(.001, r, 1.9).y;
+      float cover = smoothstep(.47, .66, cloudBase(r.xz * reach + vec2(uTime * .006, 0.)) + uCover) * exp(-reach / 60.);
+      vec3 under = sunlight(HIGH, uSun.y) * 22. * (.05 + .2 * pow(max(0., dot(r, uSun)), 6.)) + vec3(.3, .38, .55) * smoothstep(-.12, .2, uSun.y) * .5;
+      mirror = mix(mirror, under, cover * .8);
       sea = mix(sea, mirror, fres);
+      float lace = texture(uNoise, vec3(d.xz * t * 42., uTime * .05)).g * .6 + texture(uNoise, vec3(d.xz * t * 130., uTime * .09)).g * .4;
+      float foam = smoothstep(.2, .42, sl.w + (lace - .5) * .34) * low * smoothstep(1.2, .1, t);
+      sea = mix(sea, sunCol * .035 + vec3(.24, .29, .4) * smoothstep(-.14, .2, uSun.y) * 1.5, foam * .55);
     }
     sea += sunCol * spec * max(.05, fres) * smoothstep(-.03, .02, day);
     vec3 ground_ = land * vec3(1.12, 1., .84) * (sunCol * max(0., day) * .62 + vec3(.2, .25, .3) * .2 * smoothstep(-.1, .3, day));
@@ -336,7 +359,7 @@ void main() {
   vec3 col = s.rgb * uExpo;
   if (uStars > 0. && s.a > .02) col += stars(d) * s.a * uStars * exp(-dot(col, vec3(1.)) * 9.);
   col *= 1. - uLeft * mix(.75, smoothstep(.68, .02, vUv.x), uWide);
-  col *= 1. - uFoot * smoothstep(.4, .16, vUv.y);
+  col *= 1. - uFoot * smoothstep(mix(.52, .34, uWide), mix(.4, .19, uWide), vUv.y);
   col = tone(col);
   if (uLimb > 0.) {
     float asp = uSize.x / uSize.y;
