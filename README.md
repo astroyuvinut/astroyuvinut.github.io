@@ -24,6 +24,7 @@ npm run dev
 | `src/data/signature.json` | The signature as pen strokes, used by the loader and the scroll-drawn section |
 | `public/offline.html`, `public/sw.js` | The playable page shown without internet, and the worker that saves it |
 | `src/data/passes.js` | Live space station passes, from CelesTrak orbit data |
+| `.github/workflows/orbit.yml` | Refreshes the saved orbit data every day, used when the live source is unavailable |
 
 Mark a section with `data-build` and its layers with `data-l="type"`, `box`, `image` or `sign`, and the crew will build it when it scrolls into view. Visitors who prefer reduced motion get the finished page straight away.
 
