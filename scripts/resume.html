@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Yuvaraju Bondada Resume</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 210mm; padding: 30px 53px 0; font: 13.3px/1.4 "Liberation Sans", Arial, sans-serif; color: #111; }
+a { color: inherit; text-decoration: none; }
+h1 { font-size: 30.7px; line-height: 1.15; font-weight: 400; color: #777; }
+h1 b, .role { color: #111; }
+.role { font-size: 14.4px; font-weight: 700; margin: 2px 0; }
+.contact, .row span { font-size: 12px; color: #666; }
+h2 { font-size: 15.6px; color: #666; border-bottom: 1px solid #bbb; padding-bottom: 2px; margin: 8px 0 4px; }
+.row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 3px; }
+.row b { margin-right: 6px; }
+ul { padding-left: 15px; }
+dl { display: grid; grid-template-columns: 112px 1fr; }
+dt { font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>YUVARAJU <b>BONDADA</b></h1>
+<p class="role">Machine Learning · LLM Systems · Full-Stack Development</p>
+<p class="contact"><a href="https://github.com/astroyuvinut">github.com/astroyuvinut</a> &nbsp;|&nbsp; <a href="https://linkedin.com/in/yuvaraju-bondada-020667326">linkedin.com/in/yuvaraju-bondada-020667326</a> &nbsp;|&nbsp; <a href="https://astroyuvinut.github.io/">astroyuvinut.github.io</a></p>
+<p class="contact">Visakhapatnam, India &nbsp;·&nbsp; +91 79892 80510 &nbsp;·&nbsp; <a href="mailto:yuvarajubondada111@gmail.com">yuvarajubondada111@gmail.com</a></p>
+
+<h2>Summary</h2>
+<p>Third-year CSE (AI) student working on LLMs from the attention kernel up to the product. Built a transformer inference engine from scratch, shipped a RAG app, and designed an auditable decision engine.</p>
+
+<h2>Experience</h2>
+<div class="row"><p><b>RCTS, IIIT Hyderabad</b>Winter Intern</p><span>Dec 2026 – Jan 2027 · Hyderabad</span></div>
+<ul><li>Building Stockcast, an early-warning system for blood shortages, on simulated data.</li></ul>
+<div class="row"><p><b>C4GT K-Hub (RCTS, IIIT-H program)</b>Junior Developer Intern</p><span>2026 · 6 months · Kakinada</span></div>
+<ul><li>Deployed the College Engagement Dashboard (React, Node.js, MongoDB) end to end.</li></ul>
+<div class="row"><p><b>Akasha</b>Founder</p><span>2026 – Present</span></div>
+<ul><li>Designing post-quantum protocols for satellite links, now in the research and architecture phase.</li></ul>
+<div class="row"><p><b>SEOK</b>Full Stack Web Development Intern</p><span>Dec 2025 – Feb 2026 · Remote</span></div>
+<div class="row"><p><b>SprintM Technologies</b>AI/ML Intern</p><span>2025 · Remote</span></div>
+
+<h2>Projects</h2>
+<div class="row"><p><b>minillm: LLM Inference Engine from Scratch</b>PyTorch, Triton, CUDA</p><span><a href="https://github.com/astroyuvinut/minillm">github.com/astroyuvinut/minillm</a></span></div>
+<ul>
+<li>Implemented Qwen2.5-0.5B from scratch (RoPE, grouped-query attention, SwiGLU) with a paged KV cache, continuous batching and prefix caching.</li>
+<li>Reached 6,512 tok/s at 64 concurrent requests on an 8 GB RTX 5060 laptop GPU, 9.9x my static batching baseline.</li>
+<li>Wrote a split-KV paged attention kernel in Triton that cut decode steps at 4,096 context from 10.6 ms to 4.9 ms.</li>
+<li>Built INT8 weight quantization: weights 942 MB to 473 MB, perplexity up 0.2%.</li>
+</ul>
+<div class="row"><p><b>ReelRAG: RAG Video Comparison Chatbot</b>FastAPI, React, Gemini, ChromaDB</p><span><a href="https://reelrag-web.onrender.com/">reelrag-web.onrender.com</a></span></div>
+<ul><li>Built and deployed solo. Answers questions about two videos using only their transcripts, and cites the exact video and chunk behind each answer.</li></ul>
+<div class="row"><p><b>WarehouseOS: Operations Decision Engine</b>TypeScript, SQL, Next.js</p><span><a href="https://github.com/astroyuvinut/warehouseos">github.com/astroyuvinut/warehouseos</a></span></div>
+<ul><li>Plans routes with nearest neighbour and 2-opt: 42% less walking than a FIFO baseline on the seeded dataset.</li></ul>
+<div class="row"><p><b>Satellite Pass Predictor</b>Python, Skyfield, NumPy</p><span><a href="https://github.com/astroyuvinut/astro--the-space-expo">github.com/astroyuvinut/astro--the-space-expo</a></span></div>
+<ul><li>Predicts when a satellite is visible from any location, using live TLE data.</li></ul>
+
+<h2>Open Source</h2>
+<div class="row"><p><b>MOSIP</b>Open-source digital identity platform, Java</p><span>Dec 2026 · 2 PRs with tests, under review</span></div>
+<ul>
+<li><a href="https://github.com/mosip/registration/pull/2455">PR #2455</a>: keeps the Kafka consumer polling and resumes paused partitions after a failed poll, record or commit.</li>
+<li><a href="https://github.com/mosip/registration/pull/2453">PR #2453</a>: fixes an ActiveMQ health check that reported a healthy queue as down after the first call.</li>
+</ul>
+
+<h2>Skills</h2>
+<dl>
+<dt>ML and LLMs</dt><dd>PyTorch, TensorFlow, Scikit-learn, Hugging Face, Triton, RAG, LangChain, quantization</dd>
+<dt>Programming</dt><dd>Python, JavaScript, TypeScript, Java, C++, SQL, React, Node.js, FastAPI, Docker, Git</dd>
+<dt>3D</dt><dd>Unreal Engine, Blender, Three.js</dd>
+</dl>
+
+<h2>Education</h2>
+<div class="row"><p><b>KIET Kakinada (JNTUK)</b>B.Tech, CSE (Artificial Intelligence)</p><span>2024 – May 2028</span></div>
+</body>
+</html>

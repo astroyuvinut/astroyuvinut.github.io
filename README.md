@@ -1,16 +1,29 @@
-# React + Vite
+# Yuvaraju Bondada, portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A portfolio that builds itself while you watch. A crew of cursors measures the page, draws a selection box around each layer and fills it in. Live at [astroyuvinut.github.io](https://astroyuvinut.github.io/).
 
-Currently, two official plugins are available:
+## Run it
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev
+```
 
-## React Compiler
+`npm run build` writes the production site to `dist/`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## How it works
 
-## Expanding the ESLint configuration
+| Path | Role |
+| --- | --- |
+| `src/data/site.js` | All projects, links and history. Edit content here |
+| `src/crew/engine.js` | The cursors: measuring, boxes, typing, skip and replay |
+| `src/components/` | One file per section |
+| `src/world/` | The climb from sea level to the Sun: sky, sea, clouds, Earth, the MiniLLM block city and Akasha's satellites |
+| `src/world/lock.js` | The padlock from Superposed's first reel, exported from Blender, shattering and rebuilding on scroll |
+| `src/data/passes.js` | Live space station passes, from CelesTrak orbit data |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Mark a section with `data-build` and its layers with `data-l="type"`, `box`, `image` or `sign`, and the crew will build it when it scrolls into view. Visitors who prefer reduced motion get the finished page straight away.
+
+## Built with
+
+React, Vite, GSAP, Motion, Lenis, Three.js with custom shaders, and satellite.js. Earth imagery is NASA's Blue Marble and Black Marble.

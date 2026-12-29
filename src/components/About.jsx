@@ -1,56 +1,45 @@
-import Reveal from './Reveal'
-import Scramble from './fx/Scramble'
-import ScrollWords from './fx/ScrollWords'
-import Counter from './fx/Counter'
-
-const STATS = [
-  { n: 5, l: 'Featured projects' },
-  { n: 5, l: 'Certifications' },
-  { n: 4, l: 'Languages spoken' },
-]
+import { useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { CERTS, PATH, SKILLS } from '../data/site'
 
 export default function About() {
+  const [open, setOpen] = useState(0)
   return (
-    <section className="about section" id="about" data-shot="wide" data-label="About">
-      <Reveal as="p" className="section__kicker"><Scramble text="[ ABOUT ]" /></Reveal>
-      <div className="about__grid">
-        <ScrollWords
-          as="h2"
-          className="about__lead"
-          segments={[
-            { t: 'A ' },
-            { t: 'CSE–AI undergrad', className: 'serif accent' },
-            { t: ' building real systems — and aiming them at ' },
-            { t: 'space', className: 'serif accent' },
-            { t: '.' },
-          ]}
-        />
-        <Reveal delay={0.15}>
-          <p className="about__body">
-            I&apos;m Yuvaraju — a third-year B.Tech CSE (AI) student at KIET, based in
-            Visakhapatnam. I work hands-on across machine learning, deep learning and
-            full-stack development: training models on real datasets as an AI/ML intern
-            at SprintM Technologies, and shipping end-to-end AI/ML and web projects for
-            clients as a freelancer on Fiverr.
-          </p>
-          <p className="about__body">
-            I&apos;m equally at home grinding LeetCode — dynamic programming, divide &amp;
-            conquer, union-find — and I&apos;m pointing all of it at one goal: applying
-            AI to space exploration and autonomous systems, the kind of work ISRO is
-            driving forward. On Earth I build practical ML. In orbit is where I want it to go.
-          </p>
-        </Reveal>
+    <section className="wrap about" id="about">
+      <div className="about__head" data-build>
+        <h2 data-l="type">Student by day. Shipping all the time.</h2>
+        <p data-l="type">I’m in my third year of computer science and AI at KIET, based in Visakhapatnam. I like the parts most people skip: writing the inference engine instead of calling an API, or doing the maths behind the encryption. I want to bring that to space, with ISRO as the long-term goal.</p>
       </div>
 
-      <div className="about__stats">
-        {STATS.map((s, i) => (
-          <Reveal key={s.l} delay={i * 0.1}>
-            <div className="stat">
-              <Counter to={s.n} className="stat__n accent" />
-              <span className="stat__l">{s.l}</span>
-            </div>
-          </Reveal>
-        ))}
+      <div className="about__cols">
+        <ol className="path" data-build>
+          {PATH.map((p, i) => (
+            <li key={p.what} data-l="box">
+              <h3>
+                <button type="button" aria-expanded={open === i} aria-controls={`path-${i}`} onClick={() => setOpen(open === i ? -1 : i)}>
+                  <span>{p.when}</span><strong>{p.what}</strong><i aria-hidden="true" />
+                </button>
+              </h3>
+              <AnimatePresence initial={false}>
+                {open === i && (
+                  <motion.div id={`path-${i}`} initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
+                    <p><b>{p.where}.</b> {p.more}</p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </li>
+          ))}
+        </ol>
+
+        <div className="about__side" data-build>
+          <dl className="skills">
+            {SKILLS.map(([k, v]) => <div key={k} data-l="box"><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+          <h3 data-l="type">Certificates</h3>
+          <ul className="certs">
+            {CERTS.map(([n, by, y]) => <li key={n} data-l="box"><strong>{n}</strong><span>{by}, {y}</span></li>)}
+          </ul>
+        </div>
       </div>
     </section>
   )
