@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion'
-import signature from '../assets/signature.webp'
+import Signature from './Signature'
 
 const NAME = [...'YUVARAJ']
 
@@ -34,7 +34,7 @@ export default function Hero() {
 
       <div className="hero__intro">
         <h1 data-l="type">I build intelligent systems for Earth and space.</h1>
-        <p data-l="type">Yuvaraju Bondada. AI engineer, computer science student at KIET, and founder of Akasha.</p>
+        <p data-l="type">Yuvaraju Bondada. AI engineer and researcher, computer science student at KIET, and founder of Akasha.</p>
         <div className="hero__go">
           <a className="btn" href="#work" data-l="box">See my work</a>
           <a className="link" href="#contact" data-l="type">Get in touch</a>
@@ -42,7 +42,7 @@ export default function Hero() {
       </div>
 
       <div className="hero__side">
-        <img className="hero__sign" src={signature} alt="" data-l="sign" />
+        <Signature className="hero__sign" data-l="sign" />
         <dl>
           <div><dt data-l="type">Building</dt><dd data-l="type">Akasha, quantum-safe satellite links</dd></div>
           <div><dt data-l="type">Latest</dt><dd data-l="type">MiniLLM, 6,512 tokens/s on a laptop</dd></div>

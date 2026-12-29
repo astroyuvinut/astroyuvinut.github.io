@@ -71,7 +71,7 @@ export default function Expo() {
           {!station && !failed && <span>Fetching the station’s orbit</span>}
           {failed && <span>Couldn’t reach the live orbit data. <button type="button" className="link" onClick={load}>Try again</button></span>}
         </div>
-        {passes.length > 1 && <p className="expo__later">Then {passes.slice(1).map((p) => `${clock(p.start, city.zone)} ${day(p.start, city.zone)}`).join(' and ')}. Times are local to {city.name}.</p>}
+        {passes.length > 1 && <p className="expo__later">Then {passes.slice(1).map((p) => `${clock(p.start, city.zone)} ${day(p.start, city.zone)}`).join(' and ')}. Times are local to {city.name}, from orbit data measured {new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' }).format(station.measured)}.</p>}
         <p className="project__stack" data-l="type">Python, Skyfield, Streamlit</p>
         <p className="project__links"><a className="link" href={EXPO.href} target="_blank" rel="noreferrer" data-l="type" aria-label="Space Expo: Source">Source</a></p>
       </div>

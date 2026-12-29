@@ -20,10 +20,13 @@ npm run dev
 | `src/components/` | One file per section |
 | `src/world/` | The climb from sea level to the Sun: sky, sea, clouds, Earth, the MiniLLM block city and Akasha's satellites |
 | `src/world/lock.js` | The padlock from Superposed's first reel, exported from Blender, shattering and rebuilding on scroll |
+| `src/sound/sound.js` | Sea, wind and space generated live, plus recorded effects |
+| `src/data/signature.json` | The signature as pen strokes, used by the loader and the scroll-drawn section |
+| `public/offline.html`, `public/sw.js` | The playable page shown without internet, and the worker that saves it |
 | `src/data/passes.js` | Live space station passes, from CelesTrak orbit data |
 
 Mark a section with `data-build` and its layers with `data-l="type"`, `box`, `image` or `sign`, and the crew will build it when it scrolls into view. Visitors who prefer reduced motion get the finished page straight away.
 
 ## Built with
 
-React, Vite, GSAP, Motion, Lenis, Three.js with custom shaders, and satellite.js. Earth imagery is NASA's Blue Marble and Black Marble.
+React, Vite, GSAP, Motion, Lenis, Three.js with custom shaders, and satellite.js. Earth imagery is NASA's Blue Marble and Black Marble. Sound effects are CC0, by [Kenney](https://kenney.nl) and [rubberduck](https://opengameart.org/users/rubberduck).

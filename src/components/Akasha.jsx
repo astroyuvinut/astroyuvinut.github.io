@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { cue } from '../sound/sound'
 import { setLinks } from '../world/handle'
 
 const PLAIN = 'SAT-4 ALT 547.2 KM  BATT 81%  NEXT PASS 05:42'
@@ -48,7 +49,7 @@ export default function Akasha() {
             <p className="wiretap__label">What the listener hears</p>
             <p className="wiretap__line" aria-hidden="true">{heard}</p>
             <p aria-live="polite">{s.say}</p>
-            <button type="button" className="btn" onClick={() => setState(s.next)}>{s.act}</button>
+            <button type="button" className="btn" onClick={() => { cue({ attacked: 'attack', safe: 'safe', today: 'press' }[s.next]); setState(s.next) }}>{s.act}</button>
           </div>
         </div>
       </div>

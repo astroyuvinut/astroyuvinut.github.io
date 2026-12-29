@@ -140,7 +140,7 @@ vec4 clouds(float h, vec3 d, float limit, vec3 back, float jitter) {
   float phase = mix(.6, 1., .5 + .5 * cosT) * .2 + .3 * pow(max(0., cosT), 9.) * .5 + .55 * pow(max(0., cosT), 60.) * .4;
   vec3 warm = sunlight(HIGH, uSun.y) * 22.;
   float up = smoothstep(-.06, .4, uSun.y);
-  vec3 ambient = mix(vec3(.1, .13, .24), vec3(.62, .8, 1.12), up);
+  vec3 ambient = mix(vec3(.1, .13, .24), vec3(.62, .8, 1.12), up) * mix(.09, 1., smoothstep(-.12, .03, uSun.y));
   float t = t0;
   float alpha = 1.;
   vec3 col = vec3(0.);
@@ -227,7 +227,7 @@ void main() {
       vec3 mask = vec3(atlas(m, vec2(0., 1.)), atlas(m, vec2(1., 1.)), atlas(m, vec2(0.)));
       water = mix(1., smoothstep(.35, .65, mask.b), uMaps);
       land = pow(texture(uDay, m).rgb, vec3(2.1));
-      glow = pow(mask.r, 1.35) * uMaps;
+      glow = pow(mask.r, 1.35) * uMaps * smoothstep(40., 300., uH);
       veil = mask.g * uMaps * smoothstep(60., 900., uH);
       float grain = texture(uNoise, n * 21.).g * .6 + texture(uNoise, n * 57.).g * .4;
       veil = smoothstep(.1, .85, veil * (.7 + grain * .6));

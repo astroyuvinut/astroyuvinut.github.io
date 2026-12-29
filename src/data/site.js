@@ -85,7 +85,7 @@ export const REELS = [
 export const PATH = [
   { when: '2026, now', what: 'Founder, Akasha', where: 'Quantum-safe satellite links', more: 'I lead the cryptography and the maths. We pitched it to the leadership at KIET and are working through the research and architecture.' },
   { when: 'Dec 2026, now', what: 'Winter intern, IIIT Hyderabad', where: 'RCTS', more: 'Building Stockcast, an early-warning system for blood shortages, tested on simulated data.' },
-  { when: '2026, 6 months', what: 'Junior Developer, C4GT', where: 'C4GT K-Hub, an RCTS IIIT-H program, Kakinada', more: 'Deployed the College Engagement Dashboard end to end with React, Node.js and MongoDB.' },
+  { when: 'Aug 2026, now', what: 'Junior Developer, C4GT', where: 'C4GT K-Hub, an RCTS IIIT-H program, Kakinada', more: 'A six-month role, running to February 2027. I deployed the College Engagement Dashboard end to end with React, Node.js and MongoDB.' },
   { when: '2026, now', what: 'AI/ML freelancer', where: 'Fiverr', more: 'End-to-end AI and web projects for clients, from first requirements through testing to delivery.' },
   { when: '2025', what: 'AI/ML intern', where: 'SprintM Technologies', more: 'Built and trained machine learning models on real datasets with Python, Scikit-learn and deep learning frameworks.' },
   { when: '2024 to 2028', what: 'B.Tech, Computer Science (AI)', where: 'KIET, Kakinada', more: 'Artificial intelligence, machine learning, data structures and algorithms.' },

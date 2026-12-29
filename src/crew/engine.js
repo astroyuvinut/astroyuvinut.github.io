@@ -1,4 +1,6 @@
 import gsap from 'gsap'
+import { cue } from '../sound/sound'
+import { beginDawn, dawn, endDawn, stepDawn } from '../world/dawn'
 
 const canHighlight = typeof CSS !== 'undefined' && 'highlights' in CSS
 const sleep = (s) => new Promise((r) => gsap.delayedCall(s, r))
@@ -33,6 +35,12 @@ export function createCrew({ stage, blueprint, onChange }) {
     stage.appendChild(el)
     return { el, i, x: innerWidth / 2, y: scrollY + innerHeight / 2, busy: false, seed: Math.random() * 100, set: gsap.quickSetter(el, 'css') }
   })
+
+  const ropes = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  ropes.setAttribute('class', 'ropes')
+  const rope = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+  ropes.appendChild(rope)
+  stage.prepend(ropes)
 
   const pointer = { x: -999, y: -999 }
   const groups = new Map()
@@ -99,7 +107,7 @@ export function createCrew({ stage, blueprint, onChange }) {
       return gsap.fromTo(el, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.75, ease: 'power2.inOut', clearProps: 'clipPath' }).then()
     }
     if (kind === 'sign') {
-      return gsap.fromTo(el, { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'power1.inOut', clearProps: 'clipPath' }).then()
+      return gsap.fromTo(el, { '--pen': 0 }, { '--pen': 1, duration: 2.6, ease: 'sine.inOut' }).then()
     }
     return gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'none', clearProps: 'opacity' }).then()
   }
@@ -120,6 +128,7 @@ export function createCrew({ stage, blueprint, onChange }) {
     gsap.fromTo(box, { width: 0, height: 0 }, { width: r.w, height: r.h, ...draw })
     await move(a, r.x + r.w, r.y + r.h, draw.duration, draw.ease)
     if (token === run) {
+      cue('tick', { pan: ((a.x - scrollX) / innerWidth) * 2 - 1 })
       await reveal(el, a, box)
       report()
     }
@@ -169,15 +178,28 @@ export function createCrew({ stage, blueprint, onChange }) {
     if (phase === 'build' && [...groups.values()].every((s) => s === 'done')) leave()
   }
 
-  function tick(time) {
+  function tick(time, delta) {
+    stepDawn(delta / 1000)
+    let lines = ''
     const cx = innerWidth / 2
     const cy = innerHeight / 2
     for (const a of agents) {
-      if (phase === 'orbit') {
-        const ang = time * 1.9 + (a.i / size) * Math.PI * 2
-        const rad = 74 + Math.sin(time * 2.4 + a.i * 1.7) * 16
-        a.x += (cx + Math.cos(ang) * rad - a.x) * 0.16
-        a.y += (cy + scrollY + Math.sin(ang) * rad - a.y) * 0.16
+      if (phase === 'orbit' && a.i === 0 && dawn.pen) {
+        a.x = dawn.pen.x
+        a.y = dawn.pen.y + scrollY
+      } else if (phase === 'orbit') {
+        const s = dawn.sun || { x: cx, y: cy, r: 12 }
+        const ang = -Math.PI / 2 + ((a.i + 0.5) / size - 0.5) * 2.5
+        const heave = Math.max(0, Math.sin(time * 3.1 + (a.i % 3) * 0.5)) ** 3
+        const rad = (small ? 64 : 96) + (a.i % 3) * (small ? 16 : 26) + heave * 18
+        a.x += (s.x + Math.cos(ang) * rad * 1.35 - a.x) * 0.14
+        a.y += (s.y + scrollY + Math.sin(ang) * rad - a.y) * 0.14
+        if (dawn.sun) {
+          const x = a.x + 2
+          const y = a.y - scrollY + 3
+          const k = s.y > dawn.horizon && y < dawn.horizon ? (dawn.horizon - y) / (s.y - y) : 1 - (s.r + 3) / Math.max(s.r + 4, Math.hypot(s.x - x, s.y - y))
+          lines += `M${x.toFixed(1)} ${y.toFixed(1)}L${(x + (s.x - x) * k).toFixed(1)} ${(y + (s.y - y) * k).toFixed(1)}`
+        }
       } else if (!a.busy) {
         const gx = cx + Math.sin(time * 0.23 + a.seed) * cx * 0.86
         const gy = cy + Math.cos(time * 0.19 + a.seed * 1.9) * cy * 0.8 + scrollY
@@ -192,6 +214,7 @@ export function createCrew({ stage, blueprint, onChange }) {
       if (idle !== a.idle) { a.idle = idle; a.el.classList.toggle('is-idle', idle) }
       a.set({ x: a.x, y: a.y - scrollY })
     }
+    if (lines !== rope.dataset.d) { rope.dataset.d = lines; rope.setAttribute('d', lines) }
     if (phase === 'build' && time - lastCheck > 0.12) { lastCheck = time; check() }
   }
 
@@ -210,14 +233,19 @@ export function createCrew({ stage, blueprint, onChange }) {
     document.documentElement.classList.add('is-building')
     agents.forEach((a) => { a.busy = false; gsap.killTweensOf(a); gsap.set(a.el, { opacity: 1 }) })
     report()
-    await Promise.all([sleep(1.5), document.fonts.ready])
+    document.documentElement.classList.add('is-dawn')
+    await Promise.all([beginDawn(), document.fonts.ready])
     if (dead || token !== run) return
+    document.documentElement.classList.remove('is-dawn')
+    cue('sunrise')
     phase = 'build'
     report()
   }
 
   function skip() {
     run++
+    endDawn(false)
+    document.documentElement.classList.remove('is-dawn')
     blueprint.replaceChildren()
     untyped?.clear()
     agents.forEach((a) => gsap.killTweensOf(a))
@@ -246,6 +274,9 @@ export function createCrew({ stage, blueprint, onChange }) {
     destroy() {
       dead = true
       run++
+      endDawn(false)
+      ropes.remove()
+      document.documentElement.classList.remove('is-dawn')
       gsap.ticker.remove(tick)
       removeEventListener('pointermove', onPointer)
       document.removeEventListener('focusin', onFocus)

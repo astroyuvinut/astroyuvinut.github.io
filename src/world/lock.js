@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { cue } from '../sound/sound'
 import glb from '../assets/superposed/lock.glb?url'
 import data from '../assets/superposed/lock.json'
 
@@ -168,7 +169,14 @@ export function createLock(renderer) {
   return {
     draw(rect, goal, time, dt, mouse, still) {
       if (!ready || rect.bottom < 0 || rect.top > innerHeight || rect.width < 2) return false
+      const was = p
       p = still ? goal : p + (goal - p) * (1 - Math.exp(-dt * 7))
+      const passed = (v) => was < v && p >= v
+      if (passed(0.12)) cue('crack')
+      if (passed(0.325)) cue('shatter')
+      if (passed(0.92)) cue('latch')
+      const note = Math.floor((p - 0.56) * 34)
+      if (p > was && p > 0.56 && p < 0.88 && note !== Math.floor((was - 0.56) * 34)) cue('lattice', { n: note })
       turn += ((mouse.on ? mouse.x * 0.45 : 0) - turn) * Math.min(1, dt * 3)
       tilt += ((mouse.on ? -mouse.y * 0.16 : 0) - tilt) * Math.min(1, dt * 3)
       root.rotation.set(0.1 + tilt, -0.42 + p * 0.85 + turn + (still ? 0 : Math.sin(time * 0.35) * 0.07), 0)

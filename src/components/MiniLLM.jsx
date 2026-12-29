@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { MINILLM } from '../data/site'
 import { lendCursor } from '../crew/handle'
+import { cue } from '../sound/sound'
 import { sim } from '../world/handle'
 
 const RUNS = [
@@ -15,13 +16,14 @@ export default function MiniLLM() {
   const [now, setNow] = useState(null)
   const [best, setBest] = useState({})
 
-  const send = (mode) => { sim.send(128, mode); setNow(sim.read()) }
+  const send = (mode) => { cue('press'); sim.send(128, mode); setNow(sim.read()) }
 
   useEffect(() => {
     let was = false
     const id = setInterval(() => {
       const r = sim.read()
       if (r.live || was) setNow(r)
+      if (was && !r.live && r.finished) cue('done')
       if (was && !r.live && r.finished) setBest((b) => ({ ...b, [r.mode]: r.time }))
       was = r.live
     }, 80)

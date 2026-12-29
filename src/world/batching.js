@@ -34,6 +34,7 @@ export function createBatching() {
   let job = null
   let last = null
   let seed = 7
+  let taken = 0
   const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296 }
 
   const shuffle = () => {
@@ -46,6 +47,7 @@ export function createBatching() {
   const take = (r) => {
     const b = free.pop()
     if (b === undefined) return false
+    taken++
     owner[b] = r.id
     held[b] = 1
     fill[b] = 0
@@ -104,6 +106,7 @@ export function createBatching() {
   return {
     owner, fill, held,
     get mode() { return mode },
+    get taken() { return taken },
     send(count, next = mode) {
       if (count > 1 || next !== mode || job?.count > 1) clear()
       mode = next

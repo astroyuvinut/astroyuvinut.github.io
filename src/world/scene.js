@@ -4,6 +4,8 @@ import maskUrl from '../assets/earth-mask.webp'
 import { AHEAD, createCity } from './city'
 import { createLock } from './lock'
 import { makeNoise } from './noise'
+import { cue, follow } from '../sound/sound'
+import { arrive, dawn } from './dawn'
 import { describe, readPath, sample } from './path'
 import { createSats } from './sats'
 import { finish, quad, sky } from './sky.glsl'
@@ -74,6 +76,7 @@ export function createWorld({ canvas, sim, still, onAltitude, onHover }) {
   let lean = 0
   let dirty = true
   let frames = 0
+  let taken = 0
   const mouse = { x: 0, y: 0, on: false, tx: 0 }
 
   const loader = new THREE.TextureLoader()
@@ -90,7 +93,7 @@ export function createWorld({ canvas, sim, still, onAltitude, onHover }) {
     skyMat.uniforms.uMask.value = mask
     maps = 1
     dirty = true
-  }).catch(() => {})
+  }).catch(() => {}).finally(() => arrive('maps'))
 
   function resize() {
     const w = canvas.clientWidth
@@ -131,6 +134,14 @@ export function createWorld({ canvas, sim, still, onAltitude, onHover }) {
   const haze = new THREE.Color()
   function draw(dt) {
     const s = sample(keys, scrollY)
+    const night = dawn.on ? 1 - dawn.p : 0
+    if (night) {
+      const k = 1 - (1 - night) ** 1.6
+      s.sun -= k * 10.5
+      s.expo += k * 1.2
+      s.left *= 1 - k
+      s.foot *= 1 - k * 0.6
+    }
     mouse.tx += ((mouse.on ? mouse.x : 0) - mouse.tx) * Math.min(1, dt * 2)
     lean = mouse.tx
     s.head -= lean * 1.6 * Math.min(1, 3 / Math.max(s.h, 0.01))
@@ -147,7 +158,7 @@ export function createWorld({ canvas, sim, still, onAltitude, onHover }) {
     endMat.uniforms.uWide.value = camera.aspect < 0.9 ? 0 : 1
     endMat.uniforms.uExpo.value = s.expo
     endMat.uniforms.uLimb.value = s.limb
-    endMat.uniforms.uStars.value = Math.min(1, Math.max(0, (s.h - 14) / 60)) + (s.h < 1 ? 0.35 : 0)
+    endMat.uniforms.uStars.value = Math.min(1, Math.max(0, (s.h - 14) / 60)) + (s.h < 1 ? 0.35 + night * 1.5 : 0)
 
     const scale = SCALES[level] * (s.h > 90 ? 1.6 : 1)
     const k = Math.min(1, scale)
@@ -184,6 +195,18 @@ export function createWorld({ canvas, sim, still, onAltitude, onHover }) {
       renderer.render(cityScene, camera)
     }
     onHover(hover, mouse)
+    if (dawn.on) {
+      const e = cam.elements
+      const f = sun.x * e[6] + sun.y * e[7] + sun.z * e[8]
+      const px = (sun.x * e[0] + sun.y * e[1] + sun.z * e[2]) / f / tan.x + shift.x
+      const py = (sun.x * e[3] + sun.y * e[4] + sun.z * e[5]) / f / tan.y + shift.y
+      const flatY = Math.tan(-s.pitch * RAD) / tan.y + shift.y
+      const tall = canvas.clientHeight
+      dawn.sun = { x: (px * 0.5 + 0.5) * canvas.clientWidth, y: (0.5 - py * 0.5) * tall, r: 13 }
+      dawn.horizon = (0.5 - flatY * 0.5) * tall
+      arrive('frame')
+    }
+    follow(s.h, s.limb)
 
     if (s.h > 900 && s.h < 120000) {
       const v = THREE.MathUtils.smoothstep(s.h, 2600, 6400) * (1 - THREE.MathUtils.smoothstep(s.h, 22000, 60000))
@@ -229,7 +252,7 @@ export function createWorld({ canvas, sim, still, onAltitude, onHover }) {
       if (moving) frames = 0
       if (!moving && !dirty && frames++ > 90 && !sim.read().live && !mouse.on) { before = now; return }
     } else {
-      const calm = !moving && !sim.read().live && y > (keys[3]?.pos ?? 0)
+      const calm = !moving && !sim.read().live && y > (keys[5]?.pos ?? 0)
       if (calm && skipped++ < 1) return
       if (skipped < 1) govern(gap)
       skipped = 0
@@ -239,8 +262,8 @@ export function createWorld({ canvas, sim, still, onAltitude, onHover }) {
     dirty = false
     const dt = Math.min(0.05, gap / 1000)
     if (!still) time += dt
-    const low = y < (keys[3]?.pos ?? 0)
-    if (low) { if (!still) sim.idle(); sim.tick(Math.min(0.1, gap / 1000), sim.read().live ? 1 : 0.12) }
+    const low = y < (keys[5]?.pos ?? 0)
+    if (low) { if (!still) sim.idle(); sim.tick(Math.min(0.1, gap / 1000), sim.read().live ? 1 : 0.12); if (sim.taken !== taken) { taken = sim.taken; if (sim.read().live) cue('tower', { pan: 0.1 + Math.random() * 0.7 }) } }
     draw(dt)
   }
 

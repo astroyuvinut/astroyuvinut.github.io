@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import SoundToggle from './SoundToggle'
 import { NAV, RESUME } from '../data/site'
 
 export default function Nav() {
@@ -22,6 +23,7 @@ export default function Nav() {
           <a key={n.id} href={`#${n.id}`} onClick={() => setOpen(false)} data-l="type" aria-current={active === n.id ? 'location' : undefined}>{n.label}</a>
         ))}
       </nav>
+      <SoundToggle />
       <button className="nav__menu" type="button" aria-expanded={open} aria-controls="sections" onClick={() => setOpen(!open)} data-l="box">{open ? 'Close' : 'Menu'}</button>
       <a className="nav__cv" href={RESUME} download="Yuvaraju-Bondada-Resume.pdf" data-l="box">Résumé</a>
     </header>

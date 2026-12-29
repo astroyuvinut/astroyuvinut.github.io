@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { arrive, arriveAll } from './dawn'
 import { setWorld, sim } from './handle'
 
 export default function World() {
@@ -13,6 +14,7 @@ export default function World() {
     const root = document.documentElement
     import('./scene').then(({ createWorld }) => {
       if (dead) return
+      arrive('scene')
       made = createWorld({
         canvas: canvas.current, sim, still,
         onAltitude: setWhere,
@@ -28,7 +30,7 @@ export default function World() {
       })
       setWorld(made)
       root.classList.add('has-world')
-    }).catch(() => root.classList.add('no-world'))
+    }).catch(() => { arriveAll(); root.classList.add('no-world') })
     return () => { dead = true; setWorld(null); made?.destroy(); root.classList.remove('has-world') }
   }, [])
 

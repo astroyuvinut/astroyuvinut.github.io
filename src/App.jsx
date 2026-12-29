@@ -3,6 +3,7 @@ import Lenis from 'lenis'
 import Crew from './crew/Crew'
 import Nav from './components/Nav'
 import Hero from './components/Hero'
+import Sign from './components/Sign'
 import MiniLLM from './components/MiniLLM'
 import Warehouse from './components/Warehouse'
 import Draft from './components/Draft'
@@ -30,6 +31,7 @@ export default function App() {
       <Nav />
       <main>
         <Hero />
+        <Sign />
         <MiniLLM />
         <div className="wrap projects" id="projects"><Warehouse /></div>
         <Draft />

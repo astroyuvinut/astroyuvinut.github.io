@@ -1,9 +1,17 @@
+import { readFileSync, writeFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// https://vite.dev/config/
+const lostPage = {
+  name: 'lost-page',
+  apply: 'build',
+  closeBundle() {
+    const html = readFileSync('dist/offline.html', 'utf8')
+    writeFileSync('dist/404.html', html.replace('data-kind="offline"', 'data-kind="lost"'))
+  },
+}
+
 export default defineConfig({
-  // served from https://astroyuvinut.github.io/ (user site, root)
   base: '/',
-  plugins: [react()],
+  plugins: [react(), lostPage],
 })

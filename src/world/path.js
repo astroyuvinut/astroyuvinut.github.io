@@ -1,5 +1,7 @@
 const wide = [
   { sel: '#top', at: 0, h: 0.009, pitch: 6, head: 0, sun: 3.1, expo: 0.31, x: 0.12, y: -0.16, left: 0.3, foot: 0.8 },
+  { sel: '#sign', at: 0, h: 0.03, pitch: 11, head: 0, sun: 3.3, expo: 0.23, x: 0, y: -0.3 },
+  { sel: '#sign', at: 1, h: 0.2, pitch: 3, head: 0, sun: 3.7, expo: 0.23, x: 0, y: -0.3 },
   { sel: '#work', at: 0, h: 0.72, pitch: -20, head: 0, sun: 4, expo: 0.34, x: 0.3, y: 0, left: 0.72 },
   { sel: '#work', at: 1, h: 0.86, pitch: -23, head: 0, sun: 6, expo: 0.3, x: 0.3, y: 0, left: 0.72 },
   { sel: '#projects', at: 0, h: 5.2, pitch: -4, head: 8, sun: 7, expo: 0.24, x: 0, y: 0.1, left: 0.45 },
@@ -17,10 +19,10 @@ const wide = [
 ]
 const narrow = {
   0: { x: 0.42, y: 0.2, pitch: 7, foot: 0.86, left: 0.1 },
-  1: { x: 0, y: -0.42, h: 0.95, pitch: -20, left: 1 },
-  2: { x: 0, y: -0.42, h: 1.05, pitch: -22, left: 1 },
-  9: { x: 0.1, y: 0.56, h: 19000, left: 0.1 },
-  10: { x: 0.1, y: 0.6, h: 21000, left: 1 },
+  3: { x: 0, y: -0.42, h: 0.95, pitch: -20, left: 1 },
+  4: { x: 0, y: -0.42, h: 1.05, pitch: -22, left: 1 },
+  11: { x: 0.1, y: 0.56, h: 19000, left: 0.1 },
+  12: { x: 0.1, y: 0.6, h: 21000, left: 1 },
 }
 
 export function readPath() {

@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { WAREHOUSE } from '../data/site'
+import { cue } from '../sound/sound'
 import { DOCK, bestRoute, routeDistance } from '../data/route'
 
 const START = [[78, 22], [22, 74], [64, 82], [34, 18], [90, 62], [48, 46], [14, 30], [72, 48]].map(([x, y], id) => ({ id, x, y }))
@@ -59,7 +60,7 @@ export default function Warehouse() {
                 onKeyDown={(e) => key(e, s)}
                 onPointerDown={(e) => { drag.current = s.id; e.currentTarget.setPointerCapture(e.pointerId) }}
                 onPointerMove={(e) => { if (drag.current === s.id) move(s.id, spot(e)) }}
-                onPointerUp={() => { drag.current = null }}
+                onPointerUp={() => { drag.current = null; cue('drop', { pan: s.x / 50 - 0.6 }) }}
                 onPointerCancel={() => { drag.current = null }}
               >
                 <circle className="ware__hit" r="40" /><circle r="21" /><text y="7" textAnchor="middle">{n}</text>

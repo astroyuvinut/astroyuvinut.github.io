@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createCrew } from './engine'
+import Dawn from '../components/Dawn'
 import { replay, setCrew } from './handle'
 
 export default function Crew({ lenis }) {
@@ -22,14 +23,12 @@ export default function Crew({ lenis }) {
   return (
     <>
       <div className="blueprint" ref={blueprint} aria-hidden="true" />
-      <div className={`loader ${orbit ? 'is-on' : ''}`} aria-hidden="true">
-        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10.5" ry="4.2" transform="rotate(-24 12 12)" /><circle cx="12" cy="12" r="3.6" /></svg>
-      </div>
+      <Dawn on={orbit} />
       <div className="stage" ref={stage} aria-hidden="true" />
       {state && (
         <div className={`bar ${done ? 'is-done' : ''}`}>
           <span className="bar__text">
-            {orbit && 'Measuring the page'}
+            {orbit && `${state.size} cursors, one sun`}
             {state.phase === 'build' && `${state.size} cursors, ${state.done} of ${state.total} layers`}
           </span>
           <span className="bar__track" aria-hidden="true"><i style={{ transform: `scaleX(${state.done / state.total})` }} /></span>
