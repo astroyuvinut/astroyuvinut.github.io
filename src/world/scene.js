@@ -265,7 +265,7 @@ export function createWorld({ canvas, sim, still, onAltitude, onHover }) {
 
   function loop(now) {
     raf = requestAnimationFrame(loop)
-    const gap = now - before
+    const gap = Math.max(0, now - before)
     const y = scrollY
     const moving = y !== lastY
     if (document.hidden || !keys.length) { before = now; return }
@@ -281,7 +281,7 @@ export function createWorld({ canvas, sim, still, onAltitude, onHover }) {
     before = now
     lastY = y
     dirty = false
-    const dt = Math.min(0.05, gap / 1000)
+    const dt = Math.min(0.05, Math.max(0, gap / 1000))
     if (!still) time += dt
     const low = y < (keys[5]?.pos ?? 0)
     if (low) { if (!still) sim.idle(); sim.tick(Math.min(0.1, gap / 1000), sim.read().live ? 1 : 0.12); if (sim.taken !== taken) { taken = sim.taken; if (sim.read().live) cue('tower', { pan: 0.1 + Math.random() * 0.7 }) } }

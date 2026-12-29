@@ -209,6 +209,7 @@ export function createName(noise) {
         const speed = Math.abs(p.y - p.was) / Math.max(dt, 0.001)
         p.was = p.y
         wet[i] += ((speed > 0.05 && !still ? 1 : 0) - wet[i]) * (1 - Math.exp(-dt * (speed > 0.05 ? 9 : 0.55)))
+        wet[i] = Math.min(1, Math.max(0, wet[i]))
         const near = mouse.on && s.h < 0.03 ? Math.max(0, 1 - Math.abs(mouse.x - (p.at / SPAN) * 1.86) * 3.4) : 0
         p.lean += (near * (mouse.y - 0.1) * 0.05 - p.lean) * (1 - Math.exp(-dt * 2.6))
         p.roll = (still ? 0 : Math.sin(time * 0.52 + p.seed * 2) * 0.008) + p.lean * 0.4
